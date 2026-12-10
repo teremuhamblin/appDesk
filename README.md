@@ -1,8 +1,8 @@
-# appDesk — Version 2.0.0
+# appDesk
 
 **Une plateforme de support IT et de gestion de parc, repensée pour les équipes qui veulent aller à l’essentiel.**
 
-> Version 2.0 modernise l’expérience web et l’exploitation du projet, tout en conservant les routes REST existantes (`/api/tickets/`, `/api/inventory/`, `/api/users/`, `/api/knowledge/` et `/api/plugins/`). Cette version ne doit pas être considérée comme certifiée ou prête à exposer sans déploiement, tests et revue de sécurité adaptés à votre environnement.
+> Version 2.0 : modernise l’expérience web et l’exploitation du projet, tout en conservant les routes REST existantes (**`/api/tickets/`, `/api/inventory/`, `/api/users/`, `/api/knowledge/` et `/api/plugins/`**). Cette version ne doit pas être considérée comme certifiée ou prête à exposer sans déploiement, tests et revue de sécurité adaptés à votre environnement.
 
 ## Points forts
 
