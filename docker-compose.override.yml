@@ -1,55 +1,37 @@
-version: "3.9"
-
 services:
   backend:
-    container_name: appdesk-backend-dev
     command: python src/manage.py runserver 0.0.0.0:8000
-    volumes:
-      - ./backend/src:/app/src
-      - ./backend:/app
     environment:
-      DEBUG: "1"
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: local-development-only-change-before-deployment
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      POSTGRES_DB: appdesk
+      POSTGRES_USER: appdesk
+      POSTGRES_PASSWORD: appdesk_dev_password
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    volumes:
+      - ./Backend/src:/app/src
     ports:
       - "8000:8000"
 
-  frontend:
-    container_name: appdesk-frontend-dev
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    command: npm run dev
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    ports:
-      - "5173:5173"
-    environment:
-      VITE_BACKEND_URL: "http://localhost:8000"
-    depends_on:
-      - backend
-
   postgres:
+    environment:
+      POSTGRES_DB: appdesk
+      POSTGRES_USER: appdesk
+      POSTGRES_PASSWORD: appdesk_dev_password
     ports:
       - "5432:5432"
 
-  redis:
-    ports:
-      - "6379:6379"
-
-  celery:
-    container_name: appdesk-celery-dev
-    command: celery -A src worker --loglevel=DEBUG
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    command: npm run dev -- --host 0.0.0.0
     volumes:
-      - ./backend/src:/app/src
-      - ./backend:/app
-
-  celery_beat:
-    container_name: appdesk-celery-beat-dev
-    command: celery -A src beat --loglevel=DEBUG
-    volumes:
-      - ./backend/src:/app/src
-      - ./backend:/app
-
-  flower:
+      - ./Frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_BACKEND_URL: http://backend:8000
     ports:
-      - "5555:5555"
+      - "5173:5173"

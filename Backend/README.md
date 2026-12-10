@@ -1,54 +1,14 @@
- ###### README.md >> markdown
+# Backend
 
-# 🎯 appDesk
-> Backend
+Django REST Framework API for appDesk. From this directory, install the pinned dependencies and run the local checks:
 
-Le backend d’appDesk fournit l’API principale du système :
-- gestion des tickets,
-- inventaire,
-- utilisateurs,
-- rôles et base de connaissances.  
-
-   - Il expose une **API REST** structurée, sécurisée et extensible.
-
-> Fonctionnalités
-   - API REST pour toutes les entités (tickets, actifs, utilisateurs, etc.)
-   - Authentification (JWT ou session selon configuration)
-   - Gestion des rôles et permissions
-   - Système de notifications (email / webhook)
-   - Structure modulaire pour ajouter facilement de nouveaux modules
-
-> Stack technique
-   - Python + Django + Django REST Framework
-   - Ou Node.js + NestJS si choisi dans le projet
-   - PostgreSQL comme base de données
-   - Docker pour l’environnement de déploiement
-
-> Démarrage
-```text
-#Installer les dépendances
-pip install -r requirements.txt
----
-Lancer le serveur
-python manage.py runserver
-```
-
-> Tests
 ```bash
-pytest
+python -m pip install -r requirements.txt
+python src/manage.py check
+python src/manage.py migrate
+python src/manage.py runserver
 ```
 
-### Structure
-```text
-backend/
-├─ src/
-├─ tests/
-├─ README.md 
-├─ requirements.txt
-└─ Dockerfile
-```
+The local default database is SQLite. Set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_HOST` to use PostgreSQL. In deployments, set a unique `DJANGO_SECRET_KEY`, configure `DJANGO_ALLOWED_HOSTS`, and keep `DJANGO_DEBUG=false`.
 
-### Licence
-Ce module backend est distribué sous licence MIT.
-
----
+The API requires an authenticated session by default. User administration is staff-only. Python plugins execute in the application process; remote plugin installation is disabled unless an operator explicitly enables it. Only install code from sources you have independently reviewed.

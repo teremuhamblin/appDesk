@@ -1,101 +1,47 @@
-version: "3.9"
-
 services:
   backend:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: appdesk-backend
-    command: python src/manage.py runserver 0.0.0.0:8000
-    volumes:
-      - ./backend/src:/app/src
-    env_file:
-      - ./backend/.env
+      context: ./Backend
+      dockerfile: Dockerfile
+    command: sh -c "python src/manage.py migrate --noinput && gunicorn config.wsgi:application --chdir src --bind 0.0.0.0:8000 --workers 3 --access-logfile -"
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in your .env file}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      POSTGRES_DB: ${POSTGRES_DB:-appdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-appdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
     depends_on:
-      - postgres
-      - redis
-    networks:
-      - appdesk-net
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
   postgres:
-    image: postgres:15
-    container_name: appdesk-postgres
-    restart: always
+    image: postgres:15-alpine
     environment:
-      POSTGRES_DB: appdesk
-      POSTGRES_USER: appdesk_user
-      POSTGRES_PASSWORD: appdesk_pass
+      POSTGRES_DB: ${POSTGRES_DB:-appdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-appdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - appdesk-net
-
-  redis:
-    image: redis:7
-    container_name: appdesk-redis
-    restart: always
-    networks:
-      - appdesk-net
-
-  celery:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: appdesk-celery
-    command: celery -A src worker --loglevel=INFO
-    volumes:
-      - ./backend/src:/app/src
-    env_file:
-      - ./backend/.env
-    depends_on:
-      - backend
-      - redis
-    networks:
-      - appdesk-net
-
-  celery_beat:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: appdesk-celery-beat
-    command: celery -A src beat --loglevel=INFO
-    volumes:
-      - ./backend/src:/app/src
-    env_file:
-      - ./backend/.env
-    depends_on:
-      - backend
-      - redis
-    networks:
-      - appdesk-net
-
-  flower:
-    image: mher/flower:latest
-    container_name: appdesk-flower
-    command: flower --broker=redis://redis:6379/0
-    ports:
-      - "5555:5555"
-    depends_on:
-      - redis
-      - celery
-    networks:
-      - appdesk-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
   frontend:
     build:
-      context: ./frontend
+      context: ./Frontend
       dockerfile: Dockerfile
-    container_name: appdesk-frontend
     depends_on:
       - backend
     ports:
-      - "80:80"
-    networks:
-      - appdesk-net
+      - "${APPDESK_HTTP_PORT:-80}:80"
+    restart: unless-stopped
 
 volumes:
   postgres_data:
-
-networks:
-  appdesk-net:
-    driver: bridge

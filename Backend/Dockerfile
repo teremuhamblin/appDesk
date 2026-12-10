@@ -1,41 +1,21 @@
-# ============================
-#   appDesk Backend - Dockerfile
-#   Python 3.11 + Django + DRF
-# ============================
-
-# --- Base image ---
 FROM python:3.11-slim
 
-# --- Environment variables ---
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV PIP_NO_CACHE_DIR=1
-ENV APP_HOME=/app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
-# --- System dependencies ---
+WORKDIR /app
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    libmagic1 \
-    libssl-dev \
-    libffi-dev \
-    && rm -rf /var/lib/apt/lists/*
+    libpq5 libmagic1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system appdesk && useradd --system --gid appdesk --home-dir /app appdesk
 
-# --- Create app directory ---
-WORKDIR $APP_HOME
-
-# --- Copy requirements ---
-COPY requirements.txt .
-
-# --- Install Python dependencies ---
-RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
-
-# --- Copy backend source ---
+COPY requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 COPY src ./src
+RUN mkdir -p /app/src/staticfiles && chown -R appdesk:appdesk /app
 
-# --- Expose Django port ---
+USER appdesk
 EXPOSE 8000
-
-# --- Default command ---
-CMD ["python", "src/manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--chdir", "src", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
