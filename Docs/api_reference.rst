@@ -1,100 +1,21 @@
-==========================
-Référence API REST appDesk
-==========================
+# appDesk API — compatibilité v2
 
-Introduction
-============
+L’API REST Django conserve les chemins de ressources historiques :
 
-Cette documentation décrit les endpoints de l’API REST d’appDesk. Toutes les
-requêtes utilisent le format JSON et nécessitent un token JWT.
+| Ressource | Route |
+|---|---|
+| Tickets | `/api/tickets/` |
+| Inventaire | `/api/inventory/` |
+| Utilisateurs | `/api/users/` |
+| Base de connaissances | `/api/knowledge/` |
+| Plugins | `/api/plugins/list/`, `/api/plugins/run/<name>/`, `/api/plugins/install/` |
 
-Authentification
-================
+Les viewsets conservent les opérations standard Django REST Framework et les serializers du projet. Les réponses et permissions restent celles configurées sur l’instance. Les API métier héritent de `IsAuthenticated` ; l’administration des utilisateurs est réservée au personnel. Les endpoints plugin d’installation/exécution sont réservés aux administrateurs et l’installation distante doit être explicitement activée côté serveur.
 
-POST /auth/login
-----------------
+Exemple de consultation authentifiée :
 
-Payload :
+```bash
+curl -b cookies.txt http://localhost:8000/api/tickets/
+```
 
-.. code-block:: json
-
-   {
-     "username": "admin",
-     "password": "pass"
-   }
-
-Réponse :
-
-.. code-block:: json
-
-   {
-     "token": "jwt-token"
-   }
-
-Tickets
-=======
-
-GET /tickets/
--------------
-
-Retourne la liste des tickets.
-
-POST /tickets/
---------------
-
-Crée un ticket.
-
-Payload :
-
-.. code-block:: json
-
-   {
-     "title": "Problème réseau",
-     "description": "Impossible d'accéder à Internet",
-     "priority": "high"
-   }
-
-Actifs
-======
-
-GET /assets/
-------------
-
-Liste des actifs.
-
-POST /assets/
--------------
-
-Ajout d’un actif.
-
-Utilisateurs
-============
-
-GET /users/
------------
-
-Liste des utilisateurs.
-
-Base de connaissances
-=====================
-
-GET /kb/
---------
-
-Liste des articles.
-
-Filtres & Pagination
-====================
-
-- ``?page=1``
-- ``?search=mot``
-- ``?ordering=created_at``
-
-Codes de retour
-===============
-
-- 200 OK
-- 201 Created
-- 400 Bad Request
-- 401 Unauthorized
-- 404 Not Found
+Les schémas détaillés doivent être vérifiés à partir des serializers réellement déployés et de la configuration locale.

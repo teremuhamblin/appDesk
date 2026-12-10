@@ -1,6 +1,6 @@
-# Frontend
+# Frontend appDesk 2.0
 
-React 18 and Vite application for appDesk.
+Application web responsive construite avec React et Vite. Elle expose une vue d’ensemble, des listes de ressources et le portail des extensions, en consommant les routes REST historiques du backend.
 
 ```bash
 npm install
@@ -9,4 +9,6 @@ npm run lint
 npm run build
 ```
 
-The Vite development server proxies `/api` requests to `http://localhost:8000` by default. Set `VITE_BACKEND_URL` to override the backend address. The production image serves the built application with Nginx and proxies API and Django admin requests to the backend service.
+Le serveur Vite transmet les appels `/api` vers `http://localhost:8000` par défaut. Définissez `VITE_BACKEND_URL` pour changer cette cible. Le conteneur de production sert le build avec Nginx et transmet les routes API au service `backend`.
+
+Les routes de données conservent les permissions du backend et peuvent nécessiter une session authentifiée.

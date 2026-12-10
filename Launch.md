@@ -1,185 +1,59 @@
-###### Launch.md >> markdown
-```text
-- (Backend, Frontend, Dockerfile, docker-compose, override, plugin system, plugin-store, PostgreSQL, Redis, Celery, Flower, Nginx ...)
-- Le projet appDesk est peu être lancé en DEV ou en PROD.
-```
-   - **Voici le guide clair et direct**
+# Lancement appDesk 2.0
 
-# appDesk
-### 🟦 1. Structure finale du projet appDesk
-- 》》 ** VOIR Docs/structure.md**
+## Développement rapide
 
----
+Depuis la racine du dépôt, créez un fichier `.env` à partir du modèle si nécessaire et démarrez les conteneurs :
 
-### 🟩 2. Lancer le projet
-👉 **En développement DEV :**
-- Lancer le fichier :
-```yaml
-docker-compose.override.yml
-```
-   - **Il est automatiquement chargé en mode dev.**
-
-👉 **En commande DEV :**
 ```bash
-docker-compose up --build
+cp .env.example .env
+docker compose up --build
 ```
 
->***Ce que ça lance :***
-```md
-| Service | Mode | Port |
-|--------|------|------|
-| backend Django | hot‑reload | 8000 |
-| frontend Vite | hot‑reload | 5173 |
-| PostgreSQL | exposé | 5432 |
-| Redis | exposé | 6379 |
-| Celery worker | debug | — |
-| Celery beat | debug | — |
-| Flower | monitoring | 5555 |
-```
+La surcharge `docker-compose.override.yml` est chargée automatiquement par Docker Compose. Elle active Django `runserver`, monte les sources et expose le frontend Vite et l’API pour le développement local.
 
->URLs DEV :
-- Frontend :
-```md
-http://localhost:5173
-```
+- Frontend : `http://localhost:5173`
+- API : `http://localhost:8000/api/`
+- Administration Django : `http://localhost:8000/admin/`
 
-- Backend API :
-```md
-http://localhost:8000
-```
+## Exécution locale sans Docker
 
-- Plugin API :
-```md
-http://localhost:8000/api/plugins/
-```
+### Backend
 
-- Flower :
-```md
-http://localhost:5555
-```
-   - **Le plugin-store fonctionne immédiatement.**
-
----
-
-### 🟦 3. Lancer le projet
-👉 **En production PROD :**
-- Lancer le fichier :
-```yaml
-docker-compose.yml
-```
-
-   - **Lance la version optimisée :**
-
-- frontend → build Vite → Nginx
-- backend → Django
-- DB → PostgreSQL
-- Redis
-- Celery
-- Flower
-
-👉 **En commande PROD :**
 ```bash
-docker-compose -f docker-compose.yml up --build -d
-```
-
->URLs PROD :
-- Frontend (Nginx) :
-```md
-http://localhost
-```
-
-- Backend API :
-```md
-http://localhost:8000
-```
-
-- Plugin API :
-```md
-http://localhost/api/plugins/
-```
-
-- Flower :
-```md
-http://localhost:5555
-```
-
----
-
-### 🟩 4. Comment lancer ton backend seul (hors Docker)
-- Tester Django sans Docker :
-```text
-cd backend
-pip install -r requirements.txt
+cd Backend
+python -m pip install -r requirements.txt
 python src/manage.py migrate
 python src/manage.py runserver
 ```
 
----
+Sans variables PostgreSQL, Django utilise SQLite. Dans un terminal séparé :
 
-### 🟦 5. Comment lancer ton frontend seul (hors Docker)
-```text
-cd frontend
+```bash
+cd Frontend
 npm install
 npm run dev
 ```
 
-- Frontend accessible sur :
-```text
-http://localhost:5173
-```
+Le serveur Vite transmet `/api` à `http://localhost:8000` par défaut. Configurez `VITE_BACKEND_URL` si nécessaire.
 
----
+## Vérification
 
-### 🟩 6. Comment vérifier que tout fonctionne
-
-✔ **Backend OK**
 ```bash
-curl http://localhost:8000/api/plugins/list/
+cd Backend && python src/manage.py check && python -m pytest
+cd ../Frontend && npm run lint && npm run build
 ```
 
-✔ **Frontend OK**
-Ouvre :  
-```text
-http://localhost:5173
-```
-- Tu dois voir ton Plugin Store.
+Certaines routes API exigent une session authentifiée. Créez un compte administrateur avec `python src/manage.py createsuperuser`, puis connectez-vous sur `/admin/`.
 
-✔ **Plugin install OK**
-- Dans ton UI plugin-store, mets une URL ZIP de plugin.
+## Déploiement Docker
 
-✔ **Celery OK**
+Configurez `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` et les hôtes autorisés dans l’environnement. Puis vérifiez la configuration avant démarrage :
+
 ```bash
-docker logs appdesk-celery
+docker compose config
+docker compose up --build -d
 ```
 
-✔ **Flower OK**
-```text
-http://localhost:5555
-```
+L’interface est publiée sur le port configuré par `APPDESK_HTTP_PORT` (80 par défaut). Utilisez un reverse proxy TLS, des sauvegardes testées, des mots de passe robustes et des politiques de rotation des images en production. La surcharge de développement n’est pas un profil de production.
 
----
-
-### 🟦 7. Workflow militaire pour appDesk
-- DEV :
-```text
-docker-compose up --build
-```
-
-- PROD :
-```text
-docker-compose -f docker-compose.yml up --build -d
-```
-
-- Stop :
-```text
-docker-compose down
-```
-
-- Reset DB :
-```text
-docker volume rm appdeskpostgresdata
-```
-
----
-
-### 🟩 **Pret pour le deploiement**
+Pour arrêter les services sans supprimer les données : `docker compose down`. La suppression de volumes détruit les données persistantes ; vérifiez vos sauvegardes avant toute opération de nettoyage.

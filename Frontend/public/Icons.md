@@ -1,23 +1,5 @@
-###### Icons.md >> markdown 
-# 🟩 Fichiers d’icônes
-- Tu peux mettre et utiliser n’importe quel logo, des placeholders :
+# appDesk Frontend
 
->frontend/public/logo192.png
-```text
-→ Icône 192×192 (logo appDesk)
-```
+Version d’interface 2.0.0. Application React/Vite en français. Le paquet conserve les routes REST existantes du backend Django.
 
->frontend/public/logo512.png
-```text
-→ Icône 512×512 (version HD)
-```
-
->frontend/public/favicon.ico
-```text
-→ Icône 32×32
-```
-
->Si tu veux, tu peux integrer :
-- un logo appDesk
-- un favicon personnalisé  
-- un pack complet d’assets pour ton frontend  
+Les tests de build s’exécutent depuis ce répertoire avec `npm install`, `npm run lint` et `npm run build`. L’accès aux données respecte les permissions configurées par le backend.
